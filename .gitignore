@@ -6,3 +6,4 @@ JUCE/
 *.opensdf
 *.VC.db
 .vs/
+install_system.log
