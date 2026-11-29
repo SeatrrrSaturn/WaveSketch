@@ -1,6 +1,7 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include "WaveShapes.h"
+#include <cstdio>
 
 //==============================================================================
 namespace
