@@ -93,12 +93,14 @@ void SketchVoice::renderNextBlock (juce::AudioBuffer<float>& out, int startSampl
     const float baseFreq = noteFreq * std::pow (2.0f, P.pitch / 12.0f);
     const float invSr = 1.0f / (float) getSampleRate();
 
+    const float srHz = juce::jmax (8000.0f, (float) getSampleRate());
+
     for (int u = 0; u < numUni; ++u)
     {
         const float off = numUni > 1 ? (2.0f * (float) u / (float) (numUni - 1) - 1.0f) : 0.0f;
-        oscFreq[u] = baseFreq * std::pow (2.0f, off * P.detune * 0.01f / 1200.0f);
-        oscLevel[u] = WaveTable::levelFor (oscFreq[u]);
-        oscLevelMix[u] = WaveTable::levelMixFor (oscFreq[u]);
+        oscFreq[u] = baseFreq * std::pow (2.0f, off * P.detune / 1200.0f);
+        oscLevel[u] = WaveTable::levelFor (oscFreq[u], srHz);
+        oscLevelMix[u] = WaveTable::levelMixFor (oscFreq[u], srHz);
 
         const float pan = off * P.spread;
         gainL[u] = std::sqrt (0.5f * (1.0f - pan));
@@ -263,7 +265,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout WaveSketchProcessor::createP
         juce::ParameterID { pid::lfoTarget, 1 }, "LFO Target",
         juce::StringArray { "PITCH", "CUTOFF", "AMP" }, 1));
 
-    addFloat (pid::level, "Level", { 0.0f, 1.0f }, 0.6f);
+    addFloat (pid::level, "Level", { 0.0f, 1.0f }, 0.8f);
 
     return layout;
 }

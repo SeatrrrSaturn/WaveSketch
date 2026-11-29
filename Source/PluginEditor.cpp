@@ -38,7 +38,13 @@ WaveSketchEditor::WaveSketchEditor (WaveSketchProcessor& p)
     addAndMakeVisible (canvas);
     addAndMakeVisible (scope);
 
-    canvas.onBeginEdit   = [this] { pushUndo (currentSlot); };
+    canvas.onBeginEdit   = [this]
+    {
+        pushUndo (currentSlot);
+        // whatever you draw is what you hear: snap the morph to the edited slot
+        if (auto* m = proc.apvts.getParameter (pid::morph))
+            m->setValueNotifyingHost (m->convertTo0to1 ((float) currentSlot / 3.0f));
+    };
     canvas.onEdit        = [this] { applyCanvas (false); };
     canvas.onEditFinished = [this] { applyCanvas (true); };
 
@@ -67,6 +73,9 @@ WaveSketchEditor::WaveSketchEditor (WaveSketchProcessor& p)
         {
             currentSlot = i;
             syncCanvas();
+            // make the edited slot the one you actually hear
+            if (auto* m = proc.apvts.getParameter (pid::morph))
+                m->setValueNotifyingHost (m->convertTo0to1 ((float) i / 3.0f));
             repaint();
         };
     }

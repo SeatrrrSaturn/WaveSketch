@@ -44,7 +44,7 @@ public:
         }
 
         juce::dsp::FFT fft (11);
-        fft.performRealOnlyForwardTransform (time.data(), true);
+        fft.performRealOnlyForwardTransform (time.data(), false);
 
         const std::vector<float> spectrum = time;
         const int maxHarmonic = n / 2;
@@ -52,19 +52,31 @@ public:
         std::vector<float> scratch ((size_t) n * 2, 0.0f);
         std::vector<float> rebuilt ((size_t) n, 0.0f);
         float scale = 1.0f;
+        const int nyquistBin = n / 2;
 
         for (int level = 0; level < Levels; ++level)
         {
-            const int harmonicLimit = juce::jmax (1, maxHarmonic >> level);
+            const int harmonicLimit = juce::jmax (1, nyquistBin >> level);
 
             scratch = spectrum;
             scratch[0] = 0.0f;   // remove DC
             scratch[1] = 0.0f;
 
-            for (int k = harmonicLimit + 1; k <= maxHarmonic; ++k)
+            // keep bins 0..limit and their conjugates, zero everything above,
+            // keeping the spectrum perfectly symmetric so the inverse is real
+            if (harmonicLimit < nyquistBin)
             {
-                scratch[(size_t) k * 2]     = 0.0f;
-                scratch[(size_t) k * 2 + 1] = 0.0f;
+                scratch[(size_t) nyquistBin * 2]     = 0.0f;
+                scratch[(size_t) nyquistBin * 2 + 1] = 0.0f;
+
+                for (int k = harmonicLimit + 1; k < nyquistBin; ++k)
+                {
+                    scratch[(size_t) k * 2]     = 0.0f;
+                    scratch[(size_t) k * 2 + 1] = 0.0f;
+                    const int m = n - k;
+                    scratch[(size_t) m * 2]     = 0.0f;
+                    scratch[(size_t) m * 2 + 1] = 0.0f;
+                }
             }
 
             fft.performRealOnlyInverseTransform (scratch.data());
@@ -87,8 +99,8 @@ public:
     inline float read (int level, float phase) const noexcept
     {
         const float* t = mips[(size_t) level].data();
-        float p = phase * (float) Size;
-        p -= std::floor (p);
+        const float wrapped = phase - std::floor (phase);
+        const float p = wrapped * (float) Size;
         const int i0 = (int) p;
         const float frac = p - (float) i0;
         const int i1 = (i0 + 1) & (Size - 1);
@@ -104,17 +116,24 @@ public:
         return a + levelMix * (read (level + 1, phase) - a);
     }
 
-    static int levelFor (float hz) noexcept
+    /** Level whose harmonic limit keeps the table below Nyquist for this pitch.
+        t = log2 (2048 * hz / sampleRate); level L holds (2048 >> (L+1)) harmonics. */
+    static float levelPosFor (float hz, float sampleRate) noexcept
     {
-        const float lv = std::log2 (juce::jmax (20.0f, hz) / 20.0f);
-        return juce::jlimit (0, Levels - 2, (int) std::floor (lv));
+        const float t = std::log2 (2048.0f * juce::jmax (20.0f, hz) / juce::jmax (8000.0f, sampleRate));
+        return juce::jlimit (0.0f, (float) (Levels - 2), t);
     }
 
-    static float levelMixFor (float hz) noexcept
+    static int levelFor (float hz, float sampleRate) noexcept
     {
-        const float lv = std::log2 (juce::jmax (20.0f, hz) / 20.0f);
-        const float frac = lv - std::floor (lv);
-        return juce::jlimit (0.0f, 1.0f, frac);
+        // bias by half a level so the brighter (alias-prone) table only gets a small share
+        return (int) std::floor (levelPosFor (hz, sampleRate) + 0.5f);
+    }
+
+    static float levelMixFor (float hz, float sampleRate) noexcept
+    {
+        const float t = levelPosFor (hz, sampleRate) + 0.5f;
+        return juce::jlimit (0.0f, 1.0f, t - std::floor (t));
     }
 
     std::array<std::vector<float>, Levels> mips;
