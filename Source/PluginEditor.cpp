@@ -294,7 +294,7 @@ void WaveSketchEditor::paint (juce::Graphics& g)
                      juce::Colour (0xff7d8694),
                      { 63.0f, 34.0f, 460.0f, 14.0f }, juce::Justification::centredLeft, 2.2f);
 
-    sk::drawTracked (g, "V1.0.0  ·  SEATER SATURN", juce::Font (juce::FontOptions{}.withHeight (8.8f)),
+    sk::drawTracked (g, "V1.0.0  /  SEATER SATURN", juce::Font (juce::FontOptions{}.withHeight (8.8f)),
                      sk::dim, { 900.0f, 34.0f, 206.0f, 14.0f },
                      juce::Justification::right, 1.4f);
 
@@ -306,8 +306,8 @@ void WaveSketchEditor::paint (juce::Graphics& g)
     g.drawLine (0.0f, 54.0f, (float) getWidth(), 54.0f, 1.0f);
 
     // ---- panels -----------------------------------------------------------
-    drawPanel (g, { 14, 62, 700, 304 }, "CYCLE EDITOR  ·  SLOT " + juce::String ("ABCD").substring (currentSlot, currentSlot + 1));
-    sk::drawTracked (g, "2048 PTS  ·  11 MIP LEVELS", juce::Font (juce::FontOptions{}.withHeight (8.6f)),
+    drawPanel (g, { 14, 62, 700, 304 }, "CYCLE EDITOR  /  SLOT " + juce::String ("ABCD").substring (currentSlot, currentSlot + 1));
+    sk::drawTracked (g, "2048 PTS  /  11 MIP LEVELS", juce::Font (juce::FontOptions{}.withHeight (8.6f)),
                      juce::Colour (0xff59616f), { 590.0f, 73.0f, 100.0f, 14.0f },
                      juce::Justification::right, 0.8f);
 
@@ -331,7 +331,7 @@ void WaveSketchEditor::paint (juce::Graphics& g)
                      juce::Justification::centredLeft, 0.8f);
 
     drawPanel (g, { 14, 376, 1092, 100 }, "OUTPUT");
-    sk::drawTracked (g, "STEREO  ·  POST FILTER", juce::Font (juce::FontOptions{}.withHeight (8.6f)),
+    sk::drawTracked (g, "STEREO  /  POST FILTER", juce::Font (juce::FontOptions{}.withHeight (8.6f)),
                      juce::Colour (0xff59616f), { 970.0f, 387.0f, 112.0f, 14.0f },
                      juce::Justification::right, 0.8f);
 
@@ -341,7 +341,7 @@ void WaveSketchEditor::paint (juce::Graphics& g)
     drawPanel (g, { 908, 486, 110, 238 }, "LFO");
     drawPanel (g, { 1026, 486, 84, 238 }, "MASTER");
 
-    sk::drawTracked (g, "POLY 16  ·  VELOCITY SENSITIVE", juce::Font (juce::FontOptions{}.withHeight (8.4f)),
+    sk::drawTracked (g, "POLY 16  /  VELOCITY SENSITIVE", juce::Font (juce::FontOptions{}.withHeight (8.4f)),
                      juce::Colour (0xff565e6c), { 670.0f, 620.0f, 220.0f, 14.0f },
                      juce::Justification::centredLeft, 0.6f);
 

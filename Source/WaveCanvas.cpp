@@ -228,7 +228,7 @@ void WaveCanvas::paint (juce::Graphics& g)
     }
 
     // caption --------------------------------------------------------------
-    sk::drawTracked (g, "DRAW THE CYCLE  ·  2048 PTS  ·  RIGHT DRAG ERASES",
+    sk::drawTracked (g, "DRAW THE CYCLE  /  2048 PTS  /  RIGHT DRAG ERASES",
                      juce::Font (juce::FontOptions{}.withHeight (8.8f)),
                      juce::Colour (0xff4d5563),
                      { plot.getX() + 2.0f, plot.getBottom() - 13.0f, plot.getWidth(), 11.0f },
