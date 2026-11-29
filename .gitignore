@@ -1,0 +1,8 @@
+build/
+dist/
+JUCE/
+*.user
+*.sdf
+*.opensdf
+*.VC.db
+.vs/
